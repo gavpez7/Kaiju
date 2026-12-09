@@ -279,15 +279,16 @@ public class ProjectController {
             @QueryValue @Nullable @Min(1) Integer maxGroupSize,
             @QueryValue @Nullable PhysicalDemand physicalDemand,
             @QueryValue(defaultValue = "false") boolean includeCoordinates,
-            @Valid Pageable pageable
+            @Nullable @Valid Pageable pageable
     ) {
+        Pageable effectivePageable = PageRequests.normalizePageable(pageable);
         Point point = spatialMappingService.toPoint(longitude, latitude);
         return projectService.searchByLocation(
                 point,
                 radiusMeters,
                 new ProjectSearchFilters(contributionType, minAge, maxGroupSize, physicalDemand),
                 includeCoordinates,
-                pageable
+                effectivePageable
         );
     }
 

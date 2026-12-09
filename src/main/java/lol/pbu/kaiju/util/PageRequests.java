@@ -65,12 +65,13 @@ public final class PageRequests {
 
     @NonNull
     public static Pageable normalizePageable(@Nullable Pageable pageable) {
-        if (pageable == null || pageable.isUnpaged()) {
+        if (pageable == null || pageable.isUnpaged() || pageable.getSize() < 1) {
             return Pageable.from(0, DEFAULT_PAGE_SIZE);
         }
         int cappedSize = Math.min(pageable.getSize(), MAX_PAGE_SIZE);
         if (!pageable.getSort().getOrderBy().isEmpty() || cappedSize != pageable.getSize()) {
-            return Pageable.from(pageable.getNumber(), cappedSize);
+            Pageable capped = Pageable.from(pageable.getNumber(), cappedSize);
+            return pageable.requestTotal() ? capped.withTotal() : capped.withoutTotal();
         }
         return pageable;
     }

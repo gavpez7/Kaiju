@@ -6,17 +6,18 @@ import io.micronaut.data.model.Page
 import io.micronaut.data.model.Pageable
 import io.micronaut.data.model.Sort
 import io.micronaut.http.HttpRequest
+import io.micronaut.data.model.Pageable
 import io.micronaut.http.HttpStatus
 import io.micronaut.http.client.exceptions.HttpClientResponseException
 import io.micronaut.http.exceptions.HttpStatusException
 import io.micronaut.http.uri.UriBuilder
 import io.micronaut.test.extensions.spock.annotation.MicronautTest
-import jakarta.inject.Inject
 import lol.pbu.kaiju.domain.Location
 import lol.pbu.kaiju.domain.Organization
 import lol.pbu.kaiju.domain.Project
 import lol.pbu.kaiju.dto.Coordinates
 import lol.pbu.kaiju.dto.CreateProjectRequest
+import lol.pbu.kaiju.util.PageRequests
 import lol.pbu.kaiju.dto.ProjectBoundaryRequest
 import lol.pbu.kaiju.dto.ProjectContributionRequest
 import lol.pbu.kaiju.dto.ProjectLocationRequest
@@ -44,6 +45,7 @@ import net.datafaker.Faker
 import org.locationtech.jts.geom.Coordinate
 import spock.lang.Shared
 import spock.lang.Unroll
+import jakarta.inject.Inject
 
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -4992,4 +4994,24 @@ class ProjectControllerSpec extends BaseControllerSpec {
         where:
         endpointType << ["id detail", "slug"]
     }
-}
+
+
+    @Unroll
+    def "SEARCH | should normalize requested size #size to #expectedSize"() {
+        when:
+        def response = searchProjectsByLocation(size: size)
+
+        then:
+        verifyAll {
+            response.status == HttpStatus.OK
+            response.body().pageable.size == expectedSize
+        }
+
+        where:
+        size | expectedSize
+        500  | PageRequests.MAX_PAGE_SIZE
+        100  | 100
+        0    | 100
+    }
+
+        }
